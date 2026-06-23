@@ -13,6 +13,7 @@ Read the matching rule under `.cursor/rules/` **before** changing code. Rules co
 | **Config / baseURL** | `project/config-conventions.mdc` |
 | **App mapping** | `project/application-under-test.mdc` |
 | **Package manager** | `project/npm-package-manager.mdc` |
+| **Commit messages** | `project/commit-messages.mdc` |
 | **Helpers layout** | `helpers/helper-layout.mdc`, `helpers/domain-flow-helpers.mdc` |
 | **Snapshots** | `tests/playwright-snapshot-separation.mdc` |
 | **TC IDs & export** | `tests/test-case-id-convention.mdc`, `tests/tc-doc-manual-walkthrough.mdc` |

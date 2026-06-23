@@ -1,57 +1,125 @@
-include: /.gitlab/templates.gitlab-ci.yml
+# Copy this file to `.gitlab-ci.yml` at the repository root.
+# Mirrors `.github/workflows/e2e.yml` and `.github/workflows/e2e-snapshots.yml`.
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: ($CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master") && $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+variables:
+  PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.61.0-jammy
+  PW_E2E_APP_URL: https://playwright.dev
+  CI: "true"
+  # Set when running a pipeline manually (GitLab UI → Run pipeline → Variables).
+  TEST_SUITE:
+    value: smoke
+    description: Functional suite — smoke | regression | all
+    options:
+      - smoke
+      - regression
+      - all
+  BROWSER_PROJECT:
+    value: chromium
+    description: Playwright browser project
+    options:
+      - chromium
+      - webkit
 
 stages:
-  - Test
+  - test
+  - snapshot
 
-test:e2e-test-job:
-  stage: Test
-  variables:
-    PW_E2E_APP_URL: https://playwright.dev
-  image: mcr.microsoft.com/playwright:v1.61.0-jammy
-  parallel: 5
-  tags:
-    - shell-executer # use the docker runner
+.e2e_base:
+  image: $PLAYWRIGHT_IMAGE
   interruptible: true
-  allow_failure: true
-  rules:
-    - if: '$CI_MERGE_REQUEST_ID'
-  script:
-    - nvm use
-    - npm ci
-    - npx playwright test --config=playwright.config.ts --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL
-  artifacts:
-    expose_as: 'E2E Test Report'
-    paths:
-      - /playwright-report/
-      - /playwright-report/index.html
-      - /playwright-report/report.xml
-    when: manual
-    expire_in: 3 days
-    reports:
-      junit: ./playwright-report/report.xml
+  timeout: 60m
 
-test:e2e-test-job:trace:
-  stage: Test
-  variables:
-    PW_E2E_APP_URL: https://playwright.dev
-  image: mcr.microsoft.com/playwright:v1.61.0-jammy
-  parallel: 5
-  tags:
-    - shell-executer # use the docker runner
-  interruptible: true
-  allow_failure: true
-  when: manual
+e2e:
+  extends: .e2e_base
+  stage: test
   rules:
-    - if: '$CI_MERGE_REQUEST_ID'
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: ($CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master") && $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "web"
   script:
-    - nvm use
     - npm ci
-    - npx playwright test --config=playwright.config.ts --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL --trace on
+    - |
+      COUNT=$(jq --arg s "$TEST_SUITE" '[.include[] | select(.suite == $s)] | length' .github/e2e-matrix.json)
+      if [ "$COUNT" -ne 1 ]; then
+        echo "Expected exactly one matrix row for TEST_SUITE=${TEST_SUITE}, got ${COUNT}"
+        exit 1
+      fi
+      GREP=$(jq -r --arg s "$TEST_SUITE" '.include[] | select(.suite == $s) | .grep' .github/e2e-matrix.json)
+      npx playwright test --config=playwright.config.ts --project="$BROWSER_PROJECT" --grep "$GREP"
   artifacts:
-    expose_as: 'E2E Test Report'
-    paths:
-      - /playwright-report/
     when: always
-    expire_in: 1 days
-    reports:
-      junit: ./playwright-report/report.xml
+    expire_in: 7 days
+    paths:
+      - playwright-report/
+
+e2e:snapshots:
+  extends: .e2e_base
+  stage: snapshot
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: manual
+  variables:
+    SNAPSHOT_WHAT:
+      value: aria
+      description: Aria = YAML accessibility tree. Visual = PNG. Both = run both in order.
+      options:
+        - aria
+        - visual
+        - both
+  script:
+    - npm ci
+    - |
+      set +e
+      aria_exit=0
+      visual_exit=0
+
+      run_aria() {
+        npm run test:snapshot:aria
+        aria_exit=$?
+        rm -rf snapshot-report-aria
+        if [ -d playwright-report ]; then
+          cp -a playwright-report snapshot-report-aria
+        fi
+      }
+
+      run_visual() {
+        npm run test:snapshot:visual
+        visual_exit=$?
+        rm -rf snapshot-report-visual
+        if [ -d playwright-report ]; then
+          cp -a playwright-report snapshot-report-visual
+        fi
+      }
+
+      case "$SNAPSHOT_WHAT" in
+        aria)
+          run_aria
+          ;;
+        visual)
+          run_visual
+          ;;
+        both)
+          run_aria
+          rm -rf playwright-report
+          run_visual
+          ;;
+        *)
+          echo "Unknown SNAPSHOT_WHAT=${SNAPSHOT_WHAT} (expected aria, visual, or both)"
+          exit 1
+          ;;
+      esac
+
+      exit $((aria_exit + visual_exit))
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - snapshot-report-aria/
+      - snapshot-report-visual/
+      - playwright-report/

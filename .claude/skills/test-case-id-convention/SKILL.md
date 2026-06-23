@@ -86,8 +86,8 @@ Manual step quality: `` skill.
 ## Tooling
 
 ```bash
-npm run docs:scenarios          # TEST_SCENARIOS.md at repo root
-npm run docs:test-cases         # scenarios-reports/<date>/test-cases.csv + .xlsx
+npm run docs:scenarios          # scenarios-reports/<date>/scenarios-all.md + test-cases.csv + .xlsx
+npm run docs:test-cases         # scenarios-reports/<date>/ test-cases.csv + .xlsx only
 npm run validate:test-case-ids
 npm run validate:test-case-ids -- --strict-tc --strict-priority
 ```

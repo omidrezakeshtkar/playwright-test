@@ -1,14 +1,56 @@
 # Getting started
 
-This template includes **agent rules for Cursor** (`.cursor/rules/`) and **skills for Claude Code** (`.claude/skills/`). **25 rules** cover test structure, helpers, snapshots, TC IDs, seed patterns, config, and failure handling. Both trees should be **specialized for your application** — not thrown away.
+This template includes **agent rules for Cursor** (`.cursor/rules/`) and **skills for Claude Code** (`.claude/skills/`). **26 rules** cover test structure, helpers, snapshots, TC IDs, seed patterns, config, and failure handling. Both trees should be **specialized for your application** — not thrown away.
 
 **Read this file before writing tests or asking an AI agent to scaffold the suite.**
+
+You can use this guide in two ways:
+
+1. **Fill it in yourself** — complete Step 1, then run the Step 2 / Step 3 prompts.
+2. **Hand this file to your agent** — say e.g. _“Follow GETTING_STARTED.md and set up this repo for my app.”_ The agent should **ask you** for anything missing (see the agent sections below) instead of guessing.
+
+---
+
+## For Cursor Agent
+
+When the user points you at this file (or asks to fork / specialize this template):
+
+1. **Do not invent** project name, `app.url`, auth, test folders, tags, or TC-ID prefixes.
+2. **Collect the Step 1 profile from the user first.** Use Cursor’s **Ask / Questions** flow (structured multiple-choice or short clarifying questions) for each field you cannot infer from the repo or conversation.
+3. Only after the profile is complete, specialize **`.cursor/rules/**/\*.mdc`** per **Step 2\*\* — adapt paths, URLs, examples, and registries; do not delete core patterns.
+4. Tell the user what still needs manual verification (secrets, staging URLs, first green test run).
+
+**Minimum questions to ask** (if not already provided):
+
+- Project name and short description
+- Application under test (product name)
+- `app.url` (baseURL) and local dev URL (if any)
+- `app.frontendRoot` (UI source path, or live site only)
+- Auth required? How?
+- Test folder areas under `src/tests/`
+- Playwright tags (`@smoke`, `@regression`, …)
+- TC-ID prefix scheme (e.g. `AC-HP` = Acme Homepage)
+- Seed / API setup (yes/no + notes)
+- Stable fixture prefix (optional)
+
+---
+
+## For Claude Code
+
+When the user asks you to follow **GETTING_STARTED.md** or set up this Playwright template for their product:
+
+1. **Do not assume** missing project facts — Claude can **ask the user directly** in the conversation when information is incomplete.
+2. **Gather the Step 1 profile** with clear, grouped questions before editing `CLAUDE.md`, `.claude/skills/`, or test files.
+3. Then specialize per **Step 3** — same facts as Cursor rules; keep wording consistent if both tools are used.
+4. Summarize changes and list open questions or items the user must set in `config/local.js` or CI secrets.
+
+Use the same **minimum questions** listed in the Cursor section above.
 
 ---
 
 ## Step 1 — Define your project (required)
 
-Fill in this profile **before** `npm install`, before replacing demo specs, and before running the customization prompts below. Agents and teammates should treat it as the source of truth.
+Fill in this profile **before** replacing demo specs and before running the customization prompts below. **Humans** can type answers in the template; **agents** should ask the user and record answers — do not leave placeholders like `<<<…>>>` in committed rules.
 
 ```text
 Project name:           _________________________________
@@ -44,16 +86,20 @@ Seed / API setup?        [ ] No   [ ] Yes — notes: ___________________________
 
 ## Step 2 — Specialize Cursor rules (`.cursor/rules/`)
 
-Use **Cursor** (Agent or Chat) with the prompt below. Paste your completed **Step 1** profile into the placeholders.
+**Human:** use **Cursor Agent** with the prompt below after Step 1 is complete.
+
+**Cursor Agent:** if Step 1 is not filled in yet, use **Ask / Questions** to collect the profile first, then apply the steps in the prompt — do not wait for the user to paste `<<< … >>>` blocks manually.
 
 The agent should **adapt** the existing rules — update paths, URLs, examples, tag lists, and TC registries — without deleting the underlying patterns (snapshots, tc-doc, single-scenario-per-test, seed patterns, etc.).
 
 ### Cursor customization prompt
 
-Copy everything inside the block, replace the `<<< … >>>` sections, and send to Cursor:
+Copy everything inside the block (or tell Cursor: _“Follow GETTING_STARTED.md Step 2”_). Replace the `<<< … >>>` sections **or** let the agent fill them after asking you questions:
 
 ```markdown
 I am setting up this Playwright E2E repository for my product. Specialize the **existing** `.cursor/rules/**/*.mdc` files for my project. Do NOT remove rule files or strip the core patterns — **tailor** them with my project facts.
+
+If my project profile below is incomplete, **ask me questions** (use Ask / Questions) to collect every field before editing files.
 
 ## My project profile
 
@@ -98,7 +144,11 @@ After Cursor finishes, run tests locally (`npm run test:chromium`) and skim the 
 
 ## Step 3 — Specialize Claude Code (`CLAUDE.md` + `.claude/skills/`)
 
-Use **Claude Code** with the prompt below (same Step 1 profile). Customize **`CLAUDE.md`** and **`.claude/skills/**/SKILL.md`\*\* directly for your project.
+**Human:** use **Claude Code** with the prompt below after Step 1 is complete.
+
+**Claude Code:** if the profile is missing, **ask the user** for each Step 1 field before editing skills or `CLAUDE.md`.
+
+Customize **`CLAUDE.md`** and each **`SKILL.md`** under **`.claude/skills/`** for your project.
 
 If you also use Cursor, keep wording **consistent** with your `.cursor/rules/` (same URLs, tags, folders) — edit both when conventions change.
 
@@ -106,6 +156,8 @@ If you also use Cursor, keep wording **consistent** with your `.cursor/rules/` (
 
 ```markdown
 I am setting up this Playwright E2E repository for my product. Specialize **CLAUDE.md** and **.claude/skills/** for my project. Keep the rule _structure_ and cross-references — replace generic/playwright.dev examples with my application.
+
+If my project profile below is incomplete, **ask me clarifying questions** to collect every field before editing files.
 
 ## My project profile
 
@@ -160,7 +212,7 @@ When you change conventions (tags, TC prefixes, folder layout), update **both** 
 ```bash
 npm run test:chromium
 npm run validate:test-case-ids
-npm run docs:scenarios          # optional — check TEST_SCENARIOS.md
+npm run docs:scenarios          # optional — scenarios-reports/<date>/ (MD + CSV + XLSX)
 ```
 
 Open a small spec and confirm the agent follows your specialized **playwright-rule** (tags, helpers path, `app.frontendRoot`).

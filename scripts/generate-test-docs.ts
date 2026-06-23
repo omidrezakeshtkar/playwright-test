@@ -2,20 +2,19 @@
  * Reads Playwright spec files and generates Markdown, CSV, or test-case CSV / XLSX.
  *
  * Run: npx ts-node scripts/generate-test-docs.ts [options] [all]
- * Output (no args): TEST_SCENARIOS.md at project root.
- * Output (all / --mode=all): scenarios-reports/YYYY-MM-DD/scenarios-all.md
+ * Default (no args): scenarios-reports/YYYY-MM-DD/scenarios-all.md + test-cases.csv + test-cases.xlsx
  * Options:
- *   --tags=@smoke,@landing
+ *   --tags=@smoke,@landing  → dated subfolder; scenarios markdown only (unless --test-case-export)
  *   --format=csv|md
  *   --csv-variant=legacy|test-case  (with --format=csv; legacy = Area,Describe,File,…)
- *   --test-case-export  → scenarios-reports/<date>/test-cases.csv + test-cases.xlsx
- *   --test-case-export-layout=single|multi  (with --test-case-export; default single: one sheet + Section column; multi = legacy tabs, CSV without Section)
+ *   --test-case-export  → test-cases.csv + test-cases.xlsx only (no scenarios markdown)
+ *   --test-case-export-layout=single|multi  (default single: one sheet + Section column; multi = legacy tabs, CSV without Section)
  */
 
 import * as fs from 'fs';
 import * as path from 'path';
 
-import ExcelJS from 'exceljs';
+import * as ExcelJS from 'exceljs';
 
 import type { ITcDocFields, ITestCaseRow } from './test-case-metadata';
 import {
@@ -27,8 +26,9 @@ import {
 
 const TESTS_DIR = path.join(__dirname, '../src/tests');
 const PROJECT_ROOT = path.join(__dirname, '..');
-const DEFAULT_OUTPUT_FILE = path.join(PROJECT_ROOT, 'TEST_SCENARIOS.md');
 const DEFAULT_REPORT_BASE = 'scenarios-reports';
+
+type ExportMode = 'full' | 'tc-only' | 'md-only' | 'scenarios-csv';
 
 interface TestScenario {
   name: string;
@@ -225,6 +225,13 @@ function parseArgs(): CliOptions {
   }
 
   return options;
+}
+
+function resolveExportMode(options: CliOptions): ExportMode {
+  if (options.format === 'csv') return 'scenarios-csv';
+  if (options.testCaseExport) return 'tc-only';
+  if (options.tags.length > 0) return 'md-only';
+  return 'full';
 }
 
 function filterByTags(entries: SpecEntry[], tagList: string[]): SpecEntry[] {
@@ -587,42 +594,14 @@ async function main(): Promise<void> {
   const totalScenarios = entries.reduce((n, e) => n + e.scenarios.length, 0);
 
   const testCaseRows = collectTestCaseRows(entries);
-
-  const useReportFolder =
-    options.modeAll ||
-    options.format === 'csv' ||
-    options.tags.length > 0 ||
-    options.testCaseExport;
-
-  if (options.testCaseExport) {
-    const reportBase = path.join(PROJECT_ROOT, options.outDir);
-    const subdir = getReportSubdir(options);
-    const reportDir = path.join(reportBase, subdir);
-    ensureDir(reportDir);
-    const csvPath = path.join(reportDir, 'test-cases.csv');
-    const xlsxPath = path.join(reportDir, 'test-cases.xlsx');
-    fs.writeFileSync(csvPath, toTestCaseCsv(testCaseRows, options.testCaseExportLayout), 'utf8');
-    console.log(`Written: ${csvPath}`);
-    await writeTestCaseXlsx(testCaseRows, xlsxPath, options.testCaseExportLayout);
-    console.log(`Written: ${xlsxPath}`);
-    console.log(`Specs: ${totalSpecs}, Scenarios: ${totalScenarios}`);
-    return;
-  }
-
-  if (!useReportFolder) {
-    const md = toMarkdown(entries);
-    fs.writeFileSync(DEFAULT_OUTPUT_FILE, md, 'utf8');
-    console.log(`Written: ${DEFAULT_OUTPUT_FILE}`);
-    console.log(`Specs: ${totalSpecs}, Scenarios: ${totalScenarios}`);
-    return;
-  }
+  const exportMode = resolveExportMode(options);
 
   const reportBase = path.join(PROJECT_ROOT, options.outDir);
   const subdir = getReportSubdir(options);
   const reportDir = path.join(reportBase, subdir);
   ensureDir(reportDir);
 
-  if (options.format === 'md' || options.modeAll) {
+  if (exportMode === 'full' || exportMode === 'md-only') {
     const md = toMarkdown(entries);
     const mdName = getReportFilename(options, 'md');
     const mdPath = path.join(reportDir, mdName);
@@ -630,7 +609,16 @@ async function main(): Promise<void> {
     console.log(`Written: ${mdPath}`);
   }
 
-  if (options.format === 'csv') {
+  if (exportMode === 'full' || exportMode === 'tc-only') {
+    const csvPath = path.join(reportDir, 'test-cases.csv');
+    const xlsxPath = path.join(reportDir, 'test-cases.xlsx');
+    fs.writeFileSync(csvPath, toTestCaseCsv(testCaseRows, options.testCaseExportLayout), 'utf8');
+    console.log(`Written: ${csvPath}`);
+    await writeTestCaseXlsx(testCaseRows, xlsxPath, options.testCaseExportLayout);
+    console.log(`Written: ${xlsxPath}`);
+  }
+
+  if (exportMode === 'scenarios-csv') {
     const csvName = getReportFilename(options, 'csv');
     const csvPath = path.join(reportDir, csvName);
     const csvContent =
@@ -642,7 +630,7 @@ async function main(): Promise<void> {
   }
 
   console.log(`Specs: ${totalSpecs}, Scenarios: ${totalScenarios}`);
-  if (options.tags.length > 0 && !options.modeAll) {
+  if (options.tags.length > 0) {
     console.log(`Filtered by tags: ${options.tags.join(', ')}`);
   }
 }

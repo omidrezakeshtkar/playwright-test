@@ -29,7 +29,7 @@ scripts/             # test-doc export, TC validation, PNG compression
 
 ## Agent rules (important)
 
-This template ships **25 rules** that tell Cursor and Claude Code how to write tests, structure helpers, handle snapshots, TC IDs, seed patterns, and failures.
+This template ships **26 rules** that tell Cursor and Claude Code how to write tests, structure helpers, handle snapshots, TC IDs, seed patterns, and failures.
 
 | Location          | Used by                                                    |
 | ----------------- | ---------------------------------------------------------- |
@@ -44,16 +44,17 @@ When you fork for your app, specialize both trees via [GETTING_STARTED.md](./GET
 
 ## Commands
 
-| Command                          | Purpose                                    |
-| -------------------------------- | ------------------------------------------ |
-| `npm test`                       | Full functional suite (excludes snapshot/) |
-| `npm run test:smoke`             | `@smoke` tagged tests                      |
-| `npm run test:snapshot:aria`     | Accessibility tree snapshots               |
-| `npm run test:snapshot:visual`   | PNG visual snapshots                       |
-| `npm run docs:test-cases`        | Export CSV/XLSX from `tc-doc` blocks       |
-| `npm run validate:test-case-ids` | Check duplicate `TC-*` IDs                 |
-| `npm run codegen`                | Playwright codegen for `config.app.url`    |
-| `npm run lint`                   | ESLint (flat config)                       |
+| Command                          | Purpose                                               |
+| -------------------------------- | ----------------------------------------------------- |
+| `npm test`                       | Full functional suite (excludes snapshot/)            |
+| `npm run test:smoke`             | `@smoke` tagged tests                                 |
+| `npm run test:snapshot:aria`     | Accessibility tree snapshots                          |
+| `npm run test:snapshot:visual`   | PNG visual snapshots                                  |
+| `npm run docs:scenarios`         | `scenarios-reports/<date>/` — MD + test-case CSV/XLSX |
+| `npm run docs:test-cases`        | Test-case CSV/XLSX only (same folder layout)          |
+| `npm run validate:test-case-ids` | Check duplicate `TC-*` IDs                            |
+| `npm run codegen`                | Playwright codegen for `config.app.url`               |
+| `npm run lint`                   | ESLint (flat config)                                  |
 
 ## Configuration
 
@@ -93,3 +94,4 @@ Full list: **`project-rules-index`**.
 
 - `.github/workflows/e2e.yml` — push/PR + manual dispatch
 - `.github/workflows/e2e-snapshots.yml` — manual aria/visual snapshots
+- `gitlab-ci-example` — copy to `.gitlab-ci.yml` for GitLab (same suites; see README **CI**)

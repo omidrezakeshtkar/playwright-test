@@ -1,8 +1,13 @@
 # Playwright Test Project
 
-Public Playwright E2E starter with demo tests against [playwright.dev](https://playwright.dev), snapshot tracks, test-case documentation export, GitHub Actions, and **product-agnostic** agent rules (`.cursor/rules` + `.claude/skills`).
+Public Playwright E2E starter with demo tests against [playwright.dev](https://playwright.dev), snapshot tracks, test-case documentation export, **GitHub Actions** + **GitLab CI example**, and **product-agnostic** agent rules (`.cursor/rules` + `.claude/skills`).
 
-**New here?** Start with **[GETTING_STARTED.md](./GETTING_STARTED.md)** — define your project URL and app, then use the included prompts to specialize Cursor rules and Claude Code skills for _your_ product without losing the public patterns.
+**New here?** Start with **[GETTING_STARTED.md](./GETTING_STARTED.md)**.
+
+You can either:
+
+- **Work through it yourself** — fill in your project profile, then run the included prompts to specialize Cursor rules and Claude Code skills for _your_ product.
+- **Give `GETTING_STARTED.md` to your agent** — e.g. _“Follow GETTING_STARTED and set up this repo.”_ Cursor and Claude Code can **ask you the questions** they need (URLs, tags, TC prefixes, auth, …) instead of you copying placeholders by hand.
 
 Fork this repo for your own app: set `config/app.url`, add `src/helpers/app/`, replace demo specs, extend TC-ID prefixes in `scripts/test-case-metadata.ts`.
 
@@ -50,20 +55,21 @@ src/
   helpers/app/         # optional — add when you fork for your product
   tests/               # functional specs (default npm test)
   tests/snapshot/      # aria + visual specs (separate configs)
-.cursor/rules/         # Cursor agent rules (25 rules — test structure & conventions)
+.cursor/rules/         # Cursor agent rules (26 rules — test structure & conventions)
 .claude/skills/        # Claude Code skills (same guidance as rules)
 scripts/               # docs export, TC validation, PNG compression
-.github/workflows/     # CI for functional + snapshot suites
+.github/workflows/     # GitHub Actions — functional + snapshot suites
+gitlab-ci-example      # GitLab CI example — copy to .gitlab-ci.yml
 ```
 
 ## Agent rules
 
-The template includes **25 agent rules** (`.cursor/rules/`) and matching **Claude skills** (`.claude/skills/`). They define how agents write tests, organize `src/helpers/`, handle snapshots, TC IDs, seed patterns, and failure remediation.
+The template includes **26 agent rules** (`.cursor/rules/`) and matching **Claude skills** (`.claude/skills/`). They define how agents write tests, organize `src/helpers/`, handle snapshots, TC IDs, seed patterns, and failure remediation.
 
-- **Cursor:** rules apply automatically (`playwright-rule`, `test-case-id-convention`, and `project-rules-index` are always on).
-- **Claude Code:** read the matching skill before editing — start with `project-rules-index`.
+- **Cursor:** rules apply automatically (`playwright-rule`, `test-case-id-convention`, and `project-rules-index` are always on). Point Agent at [GETTING_STARTED.md](./GETTING_STARTED.md) to specialize rules — it should ask you for project details first.
+- **Claude Code:** read the matching skill before editing — start with `project-rules-index`. Same guide: hand off [GETTING_STARTED.md](./GETTING_STARTED.md) and answer the agent’s questions.
 
-Specialize both when you fork — see [GETTING_STARTED.md](./GETTING_STARTED.md).
+Specialize both when you fork — see [GETTING_STARTED.md](./GETTING_STARTED.md) (self-serve or agent-led).
 
 ## Installation
 
@@ -128,8 +134,8 @@ npm run compress-snapshot-pngs       # lossless PNG shrink after visual update
 ### Test documentation
 
 ```bash
-npm run docs:scenarios              # TEST_SCENARIOS.md at repo root
-npm run docs:test-cases             # scenarios-reports/<date>/ CSV + XLSX
+npm run docs:scenarios              # scenarios-reports/<date>/scenarios-all.md + test-cases.csv + .xlsx
+npm run docs:test-cases             # scenarios-reports/<date>/ test-cases only (CSV + XLSX)
 npm run validate:test-case-ids
 ```
 
@@ -141,10 +147,21 @@ Functional tests can use titles like `TC-PW-HP-001 …` and a `tc-doc` block abo
 
 ## CI
 
-- **E2E Tests** — runs on push/PR and manual dispatch (`smoke` / `regression` / `all`)
-- **E2E snapshot tests** — manual workflow for aria and/or visual baselines
+### GitHub Actions (included)
 
-Uses `npm ci`, `package-lock.json`, and `PW_E2E_APP_URL` in workflow env.
+- **E2E Tests** (`.github/workflows/e2e.yml`) — push/PR to `main` or `master`, plus manual dispatch (`smoke` / `regression` / `all`, browser `chromium` / `webkit`)
+- **E2E snapshot tests** (`.github/workflows/e2e-snapshots.yml`) — manual workflow for aria and/or visual baselines
+
+Suite names and `@grep` patterns are shared via [`.github/e2e-matrix.json`](./.github/e2e-matrix.json).
+
+### GitLab CI (example)
+
+Copy [`gitlab-ci-example`](./gitlab-ci-example) to **`.gitlab-ci.yml`** at the repo root. It mirrors the GitHub workflows:
+
+- **`e2e`** — merge requests, pushes to `main`/`master`, and manual pipelines (`TEST_SUITE`, `BROWSER_PROJECT`)
+- **`e2e:snapshots`** — manual job on web-triggered pipelines (`SNAPSHOT_WHAT`: `aria` / `visual` / `both`)
+
+Both use `npm ci`, `package-lock.json`, Playwright image `v1.61.0-jammy`, and `PW_E2E_APP_URL` (default `https://playwright.dev`). Adjust runner tags or `workflow:rules` for your GitLab project if needed.
 
 ## Code quality (ESLint + Prettier)
 
@@ -155,7 +172,7 @@ npm run lint             # check only
 npm run format:check     # prettier check only
 ```
 
-**Husky** runs `lint-staged` on every commit (ESLint fix + Prettier on staged files). **commitlint** validates commit messages.
+**Husky** runs `lint-staged` on every commit (ESLint fix + Prettier on staged files). **commitlint** validates commit messages: `<type>: <subject>` — **no scope**, short subject (≤ 50 chars). See `.cursor/rules/project/commit-messages.mdc`.
 
 ## Forking checklist
 

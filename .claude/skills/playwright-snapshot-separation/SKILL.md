@@ -34,6 +34,9 @@ npm run compress-snapshot-pngs   # after updating PNG baselines
 
 ## CI
 
-Manual workflow: **`.github/workflows/e2e-snapshots.yml`**. CI compares committed baselines; update locally with `:update` scripts, then open a PR.
+- **GitHub:** manual workflow **`.github/workflows/e2e-snapshots.yml`**
+- **GitLab:** manual job **`e2e:snapshots`** in **`gitlab-ci-example`** (copy to `.gitlab-ci.yml`)
+
+CI compares committed baselines; update locally with `:update` scripts, then open a PR.
 
 Reuse helpers like `openPage` from `src/helpers/utils/` for consistent navigation before snapshots.
