@@ -6,6 +6,8 @@ Public Playwright E2E starter with demo tests against [playwright.dev](https://p
 
 Fork this repo for your own app: set `config/app.url`, add `src/helpers/app/`, replace demo specs, extend TC-ID prefixes in `scripts/test-case-metadata.ts`.
 
+Before continuing, take a moment to read about **[DRY (Don't Repeat Yourself)](https://medium.com/code-thoughts/dont-repeat-yourself-caa413910753)** — it shapes how this template organizes helpers, specs, and agent rules.
+
 ## Requirements
 
 - [Node.js](https://nodejs.org) 22+ (see `.nvmrc`)
@@ -19,6 +21,8 @@ This template is built for **[Cursor](https://cursor.com)** and **[Claude Code](
 **We still recommend learning the fundamentals below.** When an agent is unavailable, offline, or wrong, you need to run tests, fix config, and debug failures yourself. Understanding the stack also helps you review agent output and specialize rules for your product.
 
 ## Learning resources
+
+All links below are **for educational purposes only**. Where several sources exist for the same topic, the ones included here are those that seemed **easier to follow** for getting started — not an official curriculum or endorsement.
 
 | Topic                                   | Link                                                                                                                                                                                                                                                                               | Level       |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
