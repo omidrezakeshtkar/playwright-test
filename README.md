@@ -184,3 +184,7 @@ See **[GETTING_STARTED.md](./GETTING_STARTED.md)** for the full flow (project pr
 4. Extend `TC_PREFIX_SHEET_LABELS` in `scripts/test-case-metadata.ts`
 5. Optional: add `config/staging.js` for staging URLs; wire `PW_E2E_*` in CI secrets
 6. Optional: add `seed/` using `.cursor/rules/seed/` patterns
+
+## License
+
+[MIT License](./LICENSE) — Copyright (c) 2026 Omid Reza Keshtkar

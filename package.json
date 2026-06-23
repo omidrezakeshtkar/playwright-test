@@ -8,6 +8,7 @@
     "email": "omidrezakeshtkar@icloud.com"
   },
   "private": false,
+  "license": "MIT",
   "engines": {
     "node": ">=22"
   },
