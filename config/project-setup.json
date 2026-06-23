@@ -1,0 +1,6 @@
+{
+  "setupVersion": 1,
+  "setupComplete": false,
+  "completedAt": null,
+  "note": "Public template — demo tests use config/default.js (playwright.dev). Run GETTING_STARTED to specialize; the agent sets setupComplete to true when finished."
+}

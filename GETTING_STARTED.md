@@ -1,13 +1,45 @@
 # Getting started
 
-This template includes **agent rules for Cursor** (`.cursor/rules/`) and **skills for Claude Code** (`.claude/skills/`). **26 rules** cover test structure, helpers, snapshots, TC IDs, seed patterns, config, and failure handling. Both trees should be **specialized for your application** — not thrown away.
+This template includes **agent rules for Cursor** (`.cursor/rules/`) and **skills for Claude Code** (`.claude/skills/`). **27 rules** cover test structure, helpers, snapshots, TC IDs, seed patterns, config, and failure handling. Both trees should be **specialized for your application** — not thrown away.
 
 **Read this file before writing tests or asking an AI agent to scaffold the suite.**
 
 You can use this guide in two ways:
 
 1. **Fill it in yourself** — complete Step 1, then run the Step 2 / Step 3 prompts.
-2. **Hand this file to your agent** — say e.g. _“Follow GETTING_STARTED.md and set up this repo for my app.”_ The agent should **ask you** for anything missing (see the agent sections below) instead of guessing.
+2. **Hand this file to your agent** — say e.g. _“Follow GETTING_STARTED.md and set up this repo for my app.”_ The agent should **ask you** for anything missing (see the agent sections below) instead of guessing — and should do that **before** checking Node, npm, nvm, or running install commands.
+
+---
+
+## Agent order of operations
+
+When following this guide, **agents must use this order**:
+
+| Phase                      | What to do                                                                                                 |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **1 — Profile first**      | Collect **every Step 1 field** via Ask / Questions (or chat). Do not skip fields you can ask about.        |
+| **2 — Specialize**         | Update `.cursor/rules/`, `CLAUDE.md`, and `.claude/skills/` (Steps 2–3) using the completed profile.       |
+| **3 — Toolchain & verify** | Only **after** the profile is complete: check Node / npm / nvm, suggest `npm install`, run tests (Step 4). |
+
+**Do not** run `node -v`, `npm -v`, `nvm use`, `npm install`, Playwright install, or lint/test commands **until Phase 1 is done** — unless the user explicitly asks only for environment troubleshooting.
+
+---
+
+## Setup marker (`config/project-setup.json`)
+
+Agents use this file to know whether GETTING_STARTED already ran for this fork.
+
+| Field           | Meaning                                                                                                                |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `setupComplete` | `false` = template defaults; run GETTING_STARTED. `true` = specialized — **do not** repeat setup unless the user asks. |
+| `completedAt`   | ISO date when setup finished                                                                                           |
+| `profile`       | Step 1 facts (no secrets) — URLs, tags, TC prefixes, test areas, etc.                                                  |
+
+**Before GETTING_STARTED:** read this file. If `setupComplete` is `true` and the user did not ask to re-setup, skip the questionnaire and use `profile` + existing rules.
+
+**After Steps 2–3:** set `setupComplete` to `true`, fill `profile`, and commit `config/project-setup.json`.
+
+**Re-setup only when** the user says e.g. _“re-run GETTING_STARTED”_, _“reset project setup”_, or _“specialize again”_.
 
 ---
 
@@ -15,10 +47,12 @@ You can use this guide in two ways:
 
 When the user points you at this file (or asks to fork / specialize this template):
 
-1. **Do not invent** project name, `app.url`, auth, test folders, tags, or TC-ID prefixes.
-2. **Collect the Step 1 profile from the user first.** Use Cursor’s **Ask / Questions** flow (structured multiple-choice or short clarifying questions) for each field you cannot infer from the repo or conversation.
-3. Only after the profile is complete, specialize **`.cursor/rules/**/\*.mdc`** per **Step 2\*\* — adapt paths, URLs, examples, and registries; do not delete core patterns.
-4. Tell the user what still needs manual verification (secrets, staging URLs, first green test run).
+0. **Check `config/project-setup.json`.** If `setupComplete` is `true` and the user did not ask to re-setup, **stop** — do not re-ask Step 1; use the saved `profile`.
+1. **Profile before toolchain** — complete **Phase 1** in [Agent order of operations](#agent-order-of-operations). Do **not** check Node, npm, nvm, Playwright, or run `npm install` until Step 1 is collected.
+2. **Do not invent** project name, `app.url`, auth, test folders, tags, or TC-ID prefixes.
+3. **Collect the Step 1 profile from the user first.** Use Cursor’s **Ask / Questions** flow (structured multiple-choice or short clarifying questions) for each field you cannot infer from the repo or conversation. Finish the question round before editing files or running shell commands.
+4. Only after the profile is complete, specialize **`.cursor/rules/**/\*.mdc`** per **Step 2\*\* — adapt paths, URLs, examples, and registries; do not delete core patterns.
+5. Then **Phase 3**: help with install, `npm run test:chromium`, and anything still needing manual verification (secrets, staging URLs).
 
 **Minimum questions to ask** (if not already provided):
 
@@ -39,10 +73,12 @@ When the user points you at this file (or asks to fork / specialize this templat
 
 When the user asks you to follow **GETTING_STARTED.md** or set up this Playwright template for their product:
 
-1. **Do not assume** missing project facts — Claude can **ask the user directly** in the conversation when information is incomplete.
-2. **Gather the Step 1 profile** with clear, grouped questions before editing `CLAUDE.md`, `.claude/skills/`, or test files.
-3. Then specialize per **Step 3** — same facts as Cursor rules; keep wording consistent if both tools are used.
-4. Summarize changes and list open questions or items the user must set in `config/local.js` or CI secrets.
+0. **Check `config/project-setup.json`.** If `setupComplete` is `true` and the user did not ask to re-setup, **stop** — do not re-ask Step 1; use the saved `profile`.
+1. **Profile before toolchain** — complete **Phase 1** in [Agent order of operations](#agent-order-of-operations). Do **not** check Node, npm, nvm, Playwright, or run `npm install` until Step 1 is collected.
+2. **Do not assume** missing project facts — ask the user directly in the conversation when information is incomplete.
+3. **Gather the full Step 1 profile** with clear, grouped questions before editing `CLAUDE.md`, `.claude/skills/`, config, or test files — and before any install or version-check commands.
+4. Then specialize per **Step 3** — same facts as Cursor rules; keep wording consistent if both tools are used.
+5. Then **Phase 3**: install, test runs, and items the user must set in `config/local.js` or CI secrets.
 
 Use the same **minimum questions** listed in the Cursor section above.
 
@@ -75,6 +111,10 @@ Seed / API setup?        [ ] No   [ ] Yes — notes: ___________________________
 
 ### Configure the repo
 
+**Agents:** skip this subsection until Step 1 is complete and Steps 2–3 are done (or the user asks only for install help).
+
+**Humans:**
+
 1. Run `npm install` (uses `config/default.js` for playwright.dev).
 2. For your own app: `cp config/local.example.js config/local.js` and set `app.url` / `app.frontendRoot`.
 3. Replace demo specs under `src/tests/` (playwright.dev examples) with your scenarios.
@@ -99,7 +139,7 @@ Copy everything inside the block (or tell Cursor: _“Follow GETTING_STARTED.md 
 ```markdown
 I am setting up this Playwright E2E repository for my product. Specialize the **existing** `.cursor/rules/**/*.mdc` files for my project. Do NOT remove rule files or strip the core patterns — **tailor** them with my project facts.
 
-If my project profile below is incomplete, **ask me questions** (use Ask / Questions) to collect every field before editing files.
+If my project profile below is incomplete, **ask me questions** (use Ask / Questions) to collect every field **before** editing files, checking Node/npm/nvm, or running install commands.
 
 ## My project profile
 
@@ -134,6 +174,7 @@ If my project profile below is incomplete, **ask me questions** (use Ask / Quest
 ## Output
 
 - Apply edits directly to `.cursor/rules/`.
+- Write **`config/project-setup.json`** with `setupComplete: true`, `completedAt`, `specializedBy: "cursor-agent"`, and `profile` (Step 1 — no secrets).
 - Summarize which files changed and what project-specific values were set.
 - List anything you could not infer that I should fill in manually.
 ```
@@ -157,7 +198,7 @@ If you also use Cursor, keep wording **consistent** with your `.cursor/rules/` (
 ```markdown
 I am setting up this Playwright E2E repository for my product. Specialize **CLAUDE.md** and **.claude/skills/** for my project. Keep the rule _structure_ and cross-references — replace generic/playwright.dev examples with my application.
 
-If my project profile below is incomplete, **ask me clarifying questions** to collect every field before editing files.
+If my project profile below is incomplete, **ask me clarifying questions** to collect every field **before** editing files, checking Node/npm/nvm, or running install commands.
 
 ## My project profile
 
@@ -193,6 +234,7 @@ If my project profile below is incomplete, **ask me clarifying questions** to co
 ## Output
 
 - Apply edits to `CLAUDE.md` and `.claude/skills/`.
+- Write **`config/project-setup.json`** with `setupComplete: true`, `completedAt`, `specializedBy: "claude-code"`, and `profile` (Step 1 — no secrets).
 - Summarize changes and open questions.
 ```
 

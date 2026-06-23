@@ -7,7 +7,7 @@ Public Playwright E2E starter with demo tests against [playwright.dev](https://p
 You can either:
 
 - **Work through it yourself** — fill in your project profile, then run the included prompts to specialize Cursor rules and Claude Code skills for _your_ product.
-- **Give `GETTING_STARTED.md` to your agent** — e.g. _“Follow GETTING_STARTED and set up this repo.”_ Cursor and Claude Code can **ask you the questions** they need (URLs, tags, TC prefixes, auth, …) instead of you copying placeholders by hand.
+- **Give `GETTING_STARTED.md` to your agent** — e.g. _“Follow GETTING_STARTED and set up this repo.”_ The agent asks for URLs, tags, TC prefixes, auth, etc. **first** (via Questions), then specializes rules — **before** checking Node/npm/nvm or running install.
 
 Fork this repo for your own app: set `config/app.url`, add `src/helpers/app/`, replace demo specs, extend TC-ID prefixes in `scripts/test-case-metadata.ts`.
 
@@ -50,12 +50,13 @@ All links below are **for educational purposes only**. Where several sources exi
 
 ```text
 config/                # baseURL and app settings (node-config)
+config/project-setup.json   # setup marker — agents skip GETTING_STARTED when setupComplete is true
 src/
   helpers/utils/       # generic helpers
   helpers/app/         # optional — add when you fork for your product
   tests/               # functional specs (default npm test)
   tests/snapshot/      # aria + visual specs (separate configs)
-.cursor/rules/         # Cursor agent rules (26 rules — test structure & conventions)
+.cursor/rules/         # Cursor agent rules (27 rules — test structure & conventions)
 .claude/skills/        # Claude Code skills (same guidance as rules)
 scripts/               # docs export, TC validation, PNG compression
 .github/workflows/     # GitHub Actions — functional + snapshot suites
@@ -64,7 +65,7 @@ gitlab-ci-example      # GitLab CI example — copy to .gitlab-ci.yml
 
 ## Agent rules
 
-The template includes **26 agent rules** (`.cursor/rules/`) and matching **Claude skills** (`.claude/skills/`). They define how agents write tests, organize `src/helpers/`, handle snapshots, TC IDs, seed patterns, and failure remediation.
+The template includes **27 agent rules** (`.cursor/rules/`) and matching **Claude skills** (`.claude/skills/`). They define how agents write tests, organize `src/helpers/`, handle snapshots, TC IDs, seed patterns, and failure remediation.
 
 - **Cursor:** rules apply automatically (`playwright-rule`, `test-case-id-convention`, and `project-rules-index` are always on). Point Agent at [GETTING_STARTED.md](./GETTING_STARTED.md) to specialize rules — it should ask you for project details first.
 - **Claude Code:** read the matching skill before editing — start with `project-rules-index`. Same guide: hand off [GETTING_STARTED.md](./GETTING_STARTED.md) and answer the agent’s questions.

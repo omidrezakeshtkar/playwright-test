@@ -29,7 +29,7 @@ scripts/             # test-doc export, TC validation, PNG compression
 
 ## Agent rules (important)
 
-This template ships **26 rules** that tell Cursor and Claude Code how to write tests, structure helpers, handle snapshots, TC IDs, seed patterns, and failures.
+This template ships **27 rules** that tell Cursor and Claude Code how to write tests, structure helpers, handle snapshots, TC IDs, seed patterns, and failures.
 
 | Location          | Used by                                                    |
 | ----------------- | ---------------------------------------------------------- |

@@ -9,13 +9,14 @@ This repo uses [node-config](https://github.com/node-config/node-config). Playwr
 
 ## Files
 
-| File                                       | Role                                                             |
-| ------------------------------------------ | ---------------------------------------------------------------- |
-| `config/default.js`                        | Committed defaults (demo: playwright.dev)                        |
-| `config/staging.js`                        | Loaded when `NODE_ENV=staging`                                   |
-| `config/local.js`                          | Machine overrides — **gitignored**; copy from `local.example.js` |
-| `config/IConfig.ts`                        | TypeScript types                                                 |
-| `config/custom-environment-variables.json` | Maps `PW_E2E_*` env vars                                         |
+| File                                       | Role                                                              |
+| ------------------------------------------ | ----------------------------------------------------------------- |
+| `config/default.js`                        | Committed defaults (demo: playwright.dev)                         |
+| `config/staging.js`                        | Loaded when `NODE_ENV=staging`                                    |
+| `config/local.js`                          | Machine overrides — **gitignored**; copy from `local.example.js`  |
+| `config/IConfig.ts`                        | TypeScript types                                                  |
+| `config/project-setup.json`                | GETTING_STARTED marker — `setupComplete` + `profile` (no secrets) |
+| `config/custom-environment-variables.json` | Maps `PW_E2E_*` env vars                                          |
 
 Merge order: `default` → `{NODE_ENV}` → `local` → environment variables.
 

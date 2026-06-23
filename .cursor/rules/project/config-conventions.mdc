@@ -15,6 +15,7 @@ This repo uses [node-config](https://github.com/node-config/node-config). Playwr
 | `config/staging.js` | Loaded when `NODE_ENV=staging` |
 | `config/local.js` | Machine overrides — **gitignored**; copy from `local.example.js` |
 | `config/IConfig.ts` | TypeScript types |
+| `config/project-setup.json` | GETTING_STARTED marker — `setupComplete` + `profile` (committed; no secrets) |
 | `config/custom-environment-variables.json` | Maps `PW_E2E_*` env vars |
 
 Merge order: `default` → `{NODE_ENV}` → `local` → environment variables.
