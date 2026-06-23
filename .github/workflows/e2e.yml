@@ -1,0 +1,79 @@
+name: E2E Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      test_suite:
+        description: 'Test suite to run'
+        required: true
+        type: choice
+        default: smoke
+        options:
+          - smoke
+          - regression
+          - all
+      browser_project:
+        description: 'Playwright browser project'
+        required: true
+        type: choice
+        default: chromium
+        options:
+          - chromium
+          - webkit
+
+concurrency:
+  group: e2e-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  matrix_prep:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.filter.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: filter
+        env:
+          TEST_SUITE: ${{ github.event.inputs.test_suite || 'smoke' }}
+        run: |
+          COUNT=$(jq --arg s "$TEST_SUITE" '[.include[] | select(.suite == $s)] | length' .github/e2e-matrix.json)
+          if [ "$COUNT" -ne 1 ]; then
+            echo "::error::Expected exactly one matrix row for test_suite=${TEST_SUITE}, got ${COUNT}"
+            exit 1
+          fi
+          MATRIX=$(jq -c --arg s "$TEST_SUITE" '{include: [.include[] | select(.suite == $s)]}' .github/e2e-matrix.json)
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+
+  e2e:
+    name: E2E - ${{ matrix.suite }}
+    needs: matrix_prep
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.61.0-jammy
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.matrix_prep.outputs.matrix) }}
+    env:
+      PW_E2E_APP_URL: https://playwright.dev
+      CI: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Playwright tests
+        run: npx playwright test --config=playwright.config.ts --project=${{ github.event.inputs.browser_project || 'chromium' }} --grep "${{ matrix.grep }}"
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.suite }}
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7

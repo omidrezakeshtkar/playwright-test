@@ -1,0 +1,98 @@
+name: E2E snapshot tests
+
+run-name: E2E snapshots · ${{ github.event.inputs.what_to_run }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      what_to_run:
+        description: 'Aria = YAML accessibility tree. Visual = PNG screenshots. Both = run both in order.'
+        required: true
+        default: aria
+        type: choice
+        options:
+          - aria
+          - visual
+          - both
+
+concurrency:
+  group: e2e-snapshot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  snapshot-tests:
+    name: Snapshot tests (${{ github.event.inputs.what_to_run }})
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.61.0-jammy
+    env:
+      PW_E2E_APP_URL: https://playwright.dev
+      CI: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run accessibility snapshot tests (aria / YAML)
+        id: aria
+        if: ${{ github.event.inputs.what_to_run == 'aria' || github.event.inputs.what_to_run == 'both' }}
+        continue-on-error: true
+        run: npm run test:snapshot:aria
+
+      - name: Stash aria Playwright report
+        if: ${{ (github.event.inputs.what_to_run == 'aria' || github.event.inputs.what_to_run == 'both') && !cancelled() }}
+        run: |
+          rm -rf snapshot-report-aria
+          if [ -d playwright-report ]; then
+            cp -a playwright-report snapshot-report-aria
+          fi
+
+      - name: Upload aria report artifact
+        if: ${{ (github.event.inputs.what_to_run == 'aria' || github.event.inputs.what_to_run == 'both') && !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-snapshot-aria
+          path: snapshot-report-aria
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Remove Playwright report before visual
+        if: ${{ (github.event.inputs.what_to_run == 'visual' || github.event.inputs.what_to_run == 'both') && !cancelled() }}
+        run: rm -rf playwright-report
+
+      - name: Run visual snapshot tests (PNG)
+        id: visual
+        if: ${{ github.event.inputs.what_to_run == 'visual' || github.event.inputs.what_to_run == 'both' }}
+        continue-on-error: true
+        run: npm run test:snapshot:visual
+
+      - name: Stash visual Playwright report
+        if: ${{ (github.event.inputs.what_to_run == 'visual' || github.event.inputs.what_to_run == 'both') && !cancelled() }}
+        run: |
+          rm -rf snapshot-report-visual
+          if [ -d playwright-report ]; then
+            cp -a playwright-report snapshot-report-visual
+          fi
+
+      - name: Upload visual report artifact
+        if: ${{ (github.event.inputs.what_to_run == 'visual' || github.event.inputs.what_to_run == 'both') && !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-snapshot-visual
+          path: snapshot-report-visual
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Fail workflow if snapshots failed
+        if: ${{ !cancelled() }}
+        run: |
+          exit_code=0
+          w="${{ github.event.inputs.what_to_run }}"
+          if [ "$w" = "aria" ] || [ "$w" = "both" ]; then
+            if [ "${{ steps.aria.outcome }}" = "failure" ]; then exit_code=1; fi
+          fi
+          if [ "$w" = "visual" ] || [ "$w" = "both" ]; then
+            if [ "${{ steps.visual.outcome }}" = "failure" ]; then exit_code=1; fi
+          fi
+          exit $exit_code

@@ -1,0 +1,38 @@
+{
+  "include": [
+    "src/**/*.ts",
+    "scripts/**/*.ts",
+    "config/*.ts",
+    "typings/**/*.d.ts",
+    "playwright.config.ts",
+    "playwright.snapshot.aria.config.ts",
+    "playwright.snapshot.visual.config.ts"
+  ],
+  "exclude": ["node_modules"],
+  "ts-node": {
+    "compilerOptions": {
+      "target": "ES2022",
+      "module": "CommonJS",
+      "lib": ["ES2022"]
+    }
+  },
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "lib": ["ES2022"],
+    "rootDir": ".",
+    "outDir": "tests",
+    "skipLibCheck": true,
+    "moduleResolution": "Node",
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    "sourceMap": true,
+    "baseUrl": ".",
+    "strictNullChecks": false,
+    "paths": {
+      "~/*": ["src/*"],
+      "~/helpers/*": ["src/helpers/*"],
+      "~/config/*": ["config/*"]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "include": [
+    { "suite": "smoke", "grep": "@smoke" },
+    { "suite": "regression", "grep": "@regression" },
+    { "suite": "all", "grep": "." }
+  ]
+}

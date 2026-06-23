@@ -1,0 +1,7 @@
+{
+  "environment": "PW_E2E_ENVIRONMENT",
+  "app": {
+    "url": "PW_E2E_APP_URL",
+    "frontendRoot": "PW_E2E_APP_FRONTENDROOT"
+  }
+}

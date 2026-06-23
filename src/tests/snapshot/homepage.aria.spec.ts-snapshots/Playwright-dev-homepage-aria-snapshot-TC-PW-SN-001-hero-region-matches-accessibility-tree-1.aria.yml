@@ -1,0 +1,24 @@
+- banner:
+  - heading "Playwright enables reliable web automation for testing, scripting, and AI agents." [level=1]
+  - paragraph:
+    - text: One API to drive Chromium, Firefox, and WebKit — in your tests, your scripts, and your agent workflows. Available for
+    - link "TypeScript":
+      - /url: https://playwright.dev/docs/intro
+    - text: ","
+    - link "Python":
+      - /url: https://playwright.dev/python/docs/intro
+    - text: ","
+    - link ".NET":
+      - /url: https://playwright.dev/dotnet/docs/intro
+    - text: ", and"
+    - link "Java":
+      - /url: https://playwright.dev/java/docs/intro
+    - text: .
+  - link "Get started":
+    - /url: /docs/intro
+  - link "Star microsoft/playwright on GitHub":
+    - /url: https://github.com/microsoft/playwright
+    - text: ""
+  - link /[\d,.]+[bkmBKM]+\+ stargazers on GitHub/:
+    - /url: https://github.com/microsoft/playwright/stargazers
+    - text: ""

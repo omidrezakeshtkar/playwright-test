@@ -1,0 +1,34 @@
+---
+description: Coverage bar for a page or feature area — every interactive element gets a test
+globs:
+  - src/tests/**
+alwaysApply: false
+---
+
+# Page / feature coverage expectations
+
+Use this as an **acceptance checklist** when adding specs for a page or feature region.
+
+## Coverage
+
+- Every **interactive** control (links, buttons, filters, tabs) that users rely on should have at least one dedicated `test()` or a clearly scoped describe block.
+- Reuse assertions for shared chrome (header/footer) — do not duplicate blindly across every page spec.
+
+## Data
+
+- Prefer **deterministic fixtures** (seed or factory) over production happenstance
+- Document in `tc-doc` `precondition` when a test depends on specific data
+- Mutations: [mutations-on-disposable-only.mdc](mutations-on-disposable-only.mdc)
+
+## Readability
+
+- Mandatory `tc-doc` for functional tests exported to manual QA
+- Accessibility-first selectors
+- One outcome per test: [single-scenario-per-test.mdc](single-scenario-per-test.mdc)
+
+## Before marking done
+
+- [ ] Interactive elements in scope have tests
+- [ ] `tc-doc` mirrors visible UI copy
+- [ ] `npm run validate:test-case-ids` passes
+- [ ] Spec green against configured **config `app.url`**

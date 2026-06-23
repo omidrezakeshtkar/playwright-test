@@ -1,0 +1,86 @@
+{
+  "name": "playwright-test",
+  "version": "1.0.0",
+  "description": "Public Playwright E2E starter — demo tests against playwright.dev with docs export, snapshots, and agent rules.",
+  "author": {
+    "name": "Omid Reza Keshtkar",
+    "url": "https://www.linkedin.com/in/omid-reza-keshtkar",
+    "email": "omidrezakeshtkar@icloud.com"
+  },
+  "private": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "pretest": "playwright install",
+    "test": "playwright test --config=playwright.config.ts",
+    "test:trace": "playwright test --config=playwright.config.ts --trace on",
+    "test:chromium": "playwright test --config=playwright.config.ts --project=chromium",
+    "test:smoke": "playwright test --config=playwright.config.ts --grep @smoke",
+    "test:regression": "playwright test --config=playwright.config.ts --grep @regression",
+    "show:ui": "playwright test --config=playwright.config.ts --ui",
+    "show:report": "playwright show-report",
+    "playwright:install": "playwright install",
+    "playwright:install-deps": "playwright install-deps",
+    "codegen": "node config/playwright-codegen.js",
+    "generate-config": "ts-node ./config/generateCustomEnvVars.ts",
+    "test:snapshot:aria": "playwright test -c playwright.snapshot.aria.config.ts",
+    "test:snapshot:aria:update": "playwright test -c playwright.snapshot.aria.config.ts --update-snapshots",
+    "test:snapshot:aria:ui": "playwright test -c playwright.snapshot.aria.config.ts --ui",
+    "test:snapshot:visual": "playwright test -c playwright.snapshot.visual.config.ts",
+    "test:snapshot:visual:update": "playwright test -c playwright.snapshot.visual.config.ts --update-snapshots",
+    "test:snapshot:visual:ui": "playwright test -c playwright.snapshot.visual.config.ts --ui",
+    "compress-snapshot-pngs": "ts-node ./scripts/compress-snapshot-pngs.ts",
+    "docs:scenarios": "ts-node scripts/generate-test-docs.ts",
+    "docs:scenarios:all": "ts-node scripts/generate-test-docs.ts all",
+    "docs:scenarios:csv": "ts-node scripts/generate-test-docs.ts --format=csv",
+    "docs:test-cases": "ts-node scripts/generate-test-docs.ts --test-case-export",
+    "docs:test-cases:multi": "ts-node scripts/generate-test-docs.ts --test-case-export --test-case-export-layout=multi",
+    "validate:test-case-ids": "ts-node scripts/validate-test-case-ids.ts",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "fix": "node scripts/fix-code.mjs",
+    "fix:staged": "lint-staged",
+    "postinstall": "playwright install",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "config": "^3.3.12"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.1.0",
+    "@commitlint/config-conventional": "^21.1.0",
+    "@eslint/js": "^9.39.3",
+    "@northscaler/config-custom-environment-variables-generator": "^1.3.1",
+    "@playwright/test": "^1.61.0",
+    "@types/config": "^3.3.5",
+    "@types/node": "^22.19.15",
+    "eslint": "^9.39.3",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-playwright": "^2.10.4",
+    "eslint-plugin-prettier": "^5.5.6",
+    "exceljs": "^4.4.0",
+    "globals": "^16.5.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.3.2",
+    "oxipng-bin": "^1.0.0",
+    "prettier": "^3.8.4",
+    "sharp": "^0.35.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.56.1",
+    "yaml": "^2.8.3"
+  },
+  "lint-staged": {
+    "**/*.{js,mjs,cjs,ts,tsx}": [
+      "eslint --fix --max-warnings=0",
+      "prettier --write"
+    ],
+    "**/*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  }
+}

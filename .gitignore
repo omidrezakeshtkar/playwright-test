@@ -1,0 +1,12 @@
+.env
+.env.*
+.vscode
+.DS_STORE
+node_modules
+env-cmdrc.json
+playwright-report
+test-results
+scenarios-reports
+TEST_SCENARIOS.md
+config/local.js
+config/development.js

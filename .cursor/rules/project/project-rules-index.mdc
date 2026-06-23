@@ -1,0 +1,31 @@
+---
+description: Index of Cursor rules — read the matching rule before editing tests, helpers, seed, or config
+alwaysApply: true
+---
+
+# Project rules index
+
+Read the matching rule under `.cursor/rules/` **before** changing code. Rules compose — read every rule that matches your task.
+
+| Area | Rule file |
+| ---- | --------- |
+| **Core Playwright** | `tests/playwright-rule.mdc` |
+| **Config / baseURL** | `project/config-conventions.mdc` |
+| **App mapping** | `project/application-under-test.mdc` |
+| **Package manager** | `project/npm-package-manager.mdc` |
+| **Helpers layout** | `helpers/helper-layout.mdc`, `helpers/domain-flow-helpers.mdc` |
+| **Snapshots** | `tests/playwright-snapshot-separation.mdc` |
+| **TC IDs & export** | `tests/test-case-id-convention.mdc`, `tests/tc-doc-manual-walkthrough.mdc` |
+| **Test style** | `tests/single-scenario-per-test.mdc`, `tests/yes-no-radio-disambiguation.mdc` |
+| **Fixtures** | `tests/stable-vs-disposable-fixtures.mdc`, `tests/mutations-on-disposable-only.mdc` |
+| **Auth / projects** | `tests/project-storagestate-mapping.mdc` |
+| **Seed (optional)** | `seed/seed-environment.mdc`, `seed/seed-cli.mdc`, `seed/idempotent-ensure-converge.mdc`, `seed/automation-prefix-prepare-contract.mdc` |
+| **Coverage checklist** | `tests/website-coverage-expectations.mdc` |
+| **Frontend / a11y** | `frontend-source-aria-only.mdc` |
+| **Failures** | `tests/failure-remediation-policy.mdc` |
+| **Forms** | `tests/multitab-form-edit.mdc`, `tests/api-field-vs-ui-label.mdc` |
+| **Ad-hoc scripts** | `scripts/ad-hoc-cleanup-scripts.mdc` |
+
+**Claude Code:** the same guidance lives under `.claude/skills/` — keep both in sync when you specialize for your app.
+
+The one-line description in each file is navigation only — always read the full rule.
